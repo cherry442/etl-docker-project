@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:13
+    restart: always
+    environment:
+      POSTGRES_DB: etl_db
+      POSTGRES_USER: etl_user
+      POSTGRES_PASSWORD: etl_password
+    volumes:
+      - ./sql/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+    ports:
+      - "5432:5432"
+  etl:
+    build: .
+    restart: always
+    environment:
+      DB_HOST: db
+      DB_NAME: etl_db
+      DB_USER: etl_user
+      DB_PASSWORD: etl_password
+      API_URL: https://jsonplaceholder.typicode.com/posts
+    depends_on:
+      - db
+  dashboard:
+    build: .
+    restart: always
+    environment:
+      DB_HOST: db
+      DB_NAME: etl_db
+      DB_USER: etl_user
+      DB_PASSWORD: etl_password
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+    command: python /app/app/main.py
